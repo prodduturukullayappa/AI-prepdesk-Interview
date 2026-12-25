@@ -1,6 +1,0 @@
-{
-  "name": "PrepDesk",
-  "description": "Project document Q&A, resume parsing, real-time video resume-based interview agent, and contextual AI assistant.",
-  "requestFramePermissions": ["camera", "microphone"],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
