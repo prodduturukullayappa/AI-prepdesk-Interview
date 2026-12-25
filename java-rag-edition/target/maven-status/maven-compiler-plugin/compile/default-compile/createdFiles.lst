@@ -1,0 +1,9 @@
+com\prepdesk\service\RagVectorService$TextChunk.class
+com\prepdesk\PrepDeskApplication.class
+com\prepdesk\service\GeminiLlmService$GeminiServiceException.class
+com\prepdesk\controller\ApiController.class
+com\prepdesk\service\GeminiLlmService.class
+com\prepdesk\controller\GlobalExceptionHandler.class
+com\prepdesk\service\RagVectorService$ScoredChunk.class
+com\prepdesk\service\DocumentParserService.class
+com\prepdesk\service\RagVectorService.class

@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepDesk — Project Q&amp;A &amp; Video Interview Studio</title>
+  <meta name="description" content="Project document Q&amp;A (RAG), resume parsing, video resume-based interview agent, and contextual AI assistant powered by Java Spring Boot." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Sticky 3-zone Top Bar (identical to preview) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" data-tab="overview">PrepDesk</button>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-link active" data-tab="overview">Overview</button>
+        <button class="nav-link" data-tab="projects">Project Q&amp;A</button>
+        <button class="nav-link" data-tab="resume">Resume</button>
+        <button class="nav-link" data-tab="interview">Interview</button>
+      </nav>
+      <button id="assistantToggle" class="btn btn-primary btn-sm">
+        <span aria-hidden="true">💬</span>
+        <span>AI Assistant</span>
+      </button>
+    </div>
+    <nav class="nav-mobile" aria-label="Mobile navigation">
+      <button class="nav-mob-link active" data-tab="overview">Overview</button>
+      <button class="nav-mob-link" data-tab="projects">Project Q&amp;A</button>
+      <button class="nav-mob-link" data-tab="resume">Resume</button>
+      <button class="nav-mob-link" data-tab="interview">Interview</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- 1. OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="meta-line">
+            <span>Workspace</span>
+            <span aria-hidden="true">·</span>
+            <span id="overviewReadyCount" class="mono">0/3 Ready</span>
+          </div>
+          <h1 class="hero-title">Turn project docs and resumes into confident interviews.</h1>
+          <p class="hero-sub">
+            Upload technical specs to practice grounded RAG Q&amp;A, extract your resume profile,
+            and step into a real-time video interview with live feedback and an AI coach by your side.
+          </p>
+          <div class="row-wrap">
+            <button class="btn btn-primary btn-lg" data-tab="interview">Start Video Interview</button>
+            <button id="overviewSecondaryCta" class="btn btn-outline btn-lg" data-tab="projects">Upload Project Doc →</button>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <img src="/images/workspace-hero.jpg" alt="Minimalist sunlit workspace with laptop and project specification brief" />
+          <div class="hero-scrim"></div>
+          <div class="hero-caption">
+            <div>
+              <p class="hero-cap-kicker">Active Preparation</p>
+              <p id="heroCandidateName" class="hero-cap-title">No resume uploaded yet</p>
+            </div>
+            <div id="heroStats" class="hero-cap-stats mono">0 docs · 0 Q&amp;A</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider-section">
+        <div class="section-bar">
+          <h2>Preparation Workflow</h2>
+          <button id="overviewAskBtn" class="link-btn">Ask AI Assistant</button>
+        </div>
+        <div id="workflowCards" class="grid-3"></div>
+      </div>
+
+      <div class="divider-section snapshot-grid">
+        <div class="stack-sm">
+          <h2>Workspace Snapshot</h2>
+          <dl id="snapshotList" class="snapshot-card"></dl>
+        </div>
+        <div class="stack-sm">
+          <div class="section-bar">
+            <h2>Recent Interview Sessions</h2>
+            <button id="overviewViewAllBtn" class="link-btn hidden" data-tab="interview">View All</button>
+          </div>
+          <div id="overviewSessions"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PROJECT Q&A (RAG) -->
+    <section id="tab-projects" class="tab-panel">
+      <div class="page-head">
+        <div>
+          <h1>Project Document Q&amp;A</h1>
+          <p class="muted">Upload PDF, Word (.doc/.docx), RTF, TXT, or Markdown to index with RAG embeddings, ask custom questions with citations, and practice answers.</p>
+        </div>
+        <div class="row-wrap">
+          <button id="sampleDocBtn" class="btn btn-outline">Load Sample Brief</button>
+          <button id="togglePasteDocBtn" class="btn btn-outline">Paste Text</button>
+          <label class="btn btn-primary file-btn">
+            <span>Upload Document</span>
+            <input id="docFileInput" type="file" accept=".doc,.docx,.pdf,.rtf,.txt,.md,.csv,.json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div id="projectError" class="alert hidden"></div>
+
+      <!-- Optional Paste Document Panel -->
+      <div id="pasteDocPanel" class="card stack-sm hidden" style="margin-bottom:20px;">
+        <div class="card-head">
+          <h3>Paste Project Specification</h3>
+          <button id="closePasteDocBtn" class="text-btn-muted">Cancel</button>
+        </div>
+        <input id="pasteDocTitle" type="text" placeholder="Document title (e.g., Real-Time Payments Platform Brief)" />
+        <textarea id="pasteDocText" rows="5" placeholder="Paste your project spec, architecture brief, or notes here..."></textarea>
+        <div class="row-end">
+          <button id="submitPasteDocBtn" class="btn btn-primary">Index Document</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <aside class="card stack-sm">
+          <div class="card-head">
+            <h3>Document Library</h3>
+            <span id="docCount" class="mono muted small">0 docs</span>
+          </div>
+          <div id="docList" class="list"></div>
+        </aside>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-head-top">
+              <div>
+                <h2 id="selectedDocTitle" class="card-title-lg">Select or upload a document</h2>
+                <p id="selectedDocSummary" class="muted" style="margin-top:6px;">Upload a brief or load the sample to generate grounded Q&amp;A and query with RAG citations.</p>
+              </div>
+              <div id="selectedDocMeta" class="mono muted small"></div>
+            </div>
+            <div class="row-wrap" style="margin-top:16px;">
+              <button id="generateQaBtn" class="btn btn-dark" disabled>Generate 6 Interview Q&amp;A</button>
+              <button id="practiceDocInterviewBtn" class="btn btn-outline" disabled>Interview on This Doc →</button>
+            </div>
+          </div>
+
+          <form id="askForm" class="card ask-bar">
+            <input id="askInput" type="text" placeholder="Ask a custom question grounded in the selected project doc..." />
+            <button id="askBtn" type="submit" class="btn btn-primary">Ask RAG</button>
+          </form>
+
+          <div class="filter-bar">
+            <div id="categoryTabs" class="cat-tabs">
+              <button class="cat-btn active" data-cat="All">All</button>
+              <button class="cat-btn" data-cat="Architecture">Architecture</button>
+              <button class="cat-btn" data-cat="Technical">Technical</button>
+              <button class="cat-btn" data-cat="Product">Product</button>
+              <button class="cat-btn" data-cat="Behavioral">Behavioral</button>
+              <button class="cat-btn" data-cat="Custom">Custom</button>
+            </div>
+            <input id="qaSearchInput" type="text" class="search-input" placeholder="Search Q&amp;A..." />
+          </div>
+
+          <div id="qaList" class="stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RESUME -->
+    <section id="tab-resume" class="tab-panel">
+      <div class="page-head">
+        <div>
+          <h1>Resume Profile</h1>
+          <p class="muted">Upload your resume (.doc, .docx, .pdf, .rtf, .txt, .md) so the interviewer reads it top to bottom before asking you to introduce yourself.</p>
+        </div>
+        <div class="row-wrap">
+          <button id="togglePasteResumeBtn" class="btn btn-outline">Paste Resume</button>
+          <label class="btn btn-primary file-btn">
+            <span>Upload Resume</span>
+            <input id="resumeFileInput" type="file" accept=".doc,.docx,.pdf,.rtf,.txt,.md" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div id="resumeError" class="alert hidden"></div>
+
+      <div id="pasteResumePanel" class="card stack-sm hidden" style="margin-bottom:20px;">
+        <div class="card-head">
+          <h3>Paste Resume Text</h3>
+          <button id="closePasteResumeBtn" class="text-btn-muted">Cancel</button>
+        </div>
+        <textarea id="pasteResumeText" rows="7" placeholder="Paste your full resume text here..."></textarea>
+        <div class="row-end">
+          <button id="submitPasteResumeBtn" class="btn btn-primary">Parse Resume</button>
+        </div>
+      </div>
+
+      <div id="resumeDropzone" class="dropzone">
+        <p class="drop-title">Drop your resume here or click Upload Resume</p>
+        <p class="muted small">Supports Word (.doc, .docx), PDF, RTF, TXT, and Markdown</p>
+      </div>
+
+      <div id="resumeContainer"></div>
+    </section>
+
+    <!-- 4. VIDEO INTERVIEW -->
+    <section id="tab-interview" class="tab-panel">
+      <div class="page-head">
+        <div>
+          <h1>Video Resume Interview Agent</h1>
+          <p class="muted">Reviews your entire resume from start to bottom, opens by asking you to introduce yourself, then walks sequentially through Skills, Projects, Experience, and remaining details.</p>
+        </div>
+        <div id="interviewHeaderActions" class="row-wrap">
+          <button id="startInterviewBtn" class="btn btn-primary">Start Video Interview</button>
+          <button id="endInterviewBtn" class="btn btn-danger hidden">End &amp; Generate Debrief</button>
+        </div>
+      </div>
+
+      <div id="interviewError" class="alert hidden"></div>
+
+      <!-- Pre-Join Setup -->
+      <div id="preJoinView" class="stack">
+        <div class="persona-grid">
+          <button class="persona-card active" data-persona="elena">
+            <img src="/images/interviewer-elena.jpg" alt="Elena Vance" />
+            <div class="persona-info">
+              <div class="card-head" style="margin-bottom:2px;">
+                <strong>Elena Vance</strong>
+                <span class="mono small muted">Selected</span>
+              </div>
+              <div class="small muted">Principal Engineering Lead</div>
+              <p class="small muted" style="margin-top:6px;">Structured, empathetic, and sharp on system trade-offs.</p>
+            </div>
+          </button>
+          <button class="persona-card" data-persona="marcus">
+            <img src="/images/interviewer-marcus.jpg" alt="Marcus Reid" />
+            <div class="persona-info">
+              <div class="card-head" style="margin-bottom:2px;">
+                <strong>Marcus Reid</strong>
+                <span class="mono small muted">Select</span>
+              </div>
+              <div class="small muted">Staff Systems Architect</div>
+              <p class="small muted" style="margin-top:6px;">Direct, analytical, and focused on real-world scale.</p>
+            </div>
+          </button>
+        </div>
+
+        <div class="card setup-row">
+          <label class="field">
+            <span>Target Role</span>
+            <input id="targetRoleInput" type="text" value="Senior Software Engineer" />
+          </label>
+          <label class="field">
+            <span>Interview Depth</span>
+            <select id="difficultySelect">
+              <option value="Standard">Standard</option>
+              <option value="Senior" selected>Senior</option>
+              <option value="Principal">Principal</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Attach Project Doc (RAG)</span>
+            <select id="interviewDocSelect">
+              <option value="">None</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="resumeReadyBanner" class="banner-note"></div>
+      </div>
+
+      <!-- Active Dark Video Stage -->
+      <div id="activeStageView" class="stage-layout hidden">
+        <div class="video-stage">
+          <div class="stage-topbar">
+            <div>
+              <span id="stagePersonaName" class="stage-name">Elena Vance</span>
+              <span class="stage-dot">·</span>
+              <span id="stageRoleLabel" class="muted-light small">Senior Software Engineer</span>
+            </div>
+            <span id="timerLabel" class="stage-timer mono">00:00</span>
+          </div>
+
+          <div class="video-main">
+            <img id="stageInterviewerImg" src="/images/interviewer-elena.jpg" alt="AI Interviewer" class="interviewer-bg" />
+            <div class="interviewer-scrim"></div>
+            <div id="speakingBadge" class="speaking-indicator hidden">Speaking...</div>
+            <div class="interviewer-caption">
+              <strong id="stagePersonaLabel">Elena Vance</strong>
+              <span id="stagePersonaTitle" class="small muted-light">Principal Engineering Lead</span>
+            </div>
+
+            <!-- Self Webcam PiP -->
+            <div class="pip-tile">
+              <video id="localVideo" autoplay playsinline muted></video>
+              <div id="camOffPlaceholder" class="pip-off hidden">Camera Off</div>
+              <span id="candidateLabel" class="pip-label">You</span>
+            </div>
+          </div>
+
+          <div class="stage-controls">
+            <div class="row-wrap">
+              <button id="toggleCamBtn" class="btn btn-stage">Camera On</button>
+              <button id="speakBtn" class="btn btn-stage">Voice On</button>
+              <button id="micDictateBtn" class="btn btn-stage">Mic Answer</button>
+            </div>
+            <button id="nextSectionBtn" class="btn btn-primary">Next section →</button>
+          </div>
+        </div>
+
+        <!-- Tabbed Transcript / Resume Plan Panel -->
+        <aside class="card side-panel">
+          <div class="panel-tabs">
+            <button class="panel-tab active" data-side="transcript">Transcript</button>
+            <button class="panel-tab" data-side="plan">Resume Plan</button>
+          </div>
+
+          <div id="sideTranscript" class="side-body">
+            <div id="transcriptBox" class="transcript-box"></div>
+            <form id="turnForm" class="ask-bar-inline">
+              <input id="turnInput" type="text" placeholder="Type your answer and press Enter..." />
+              <button id="sendTurnBtn" type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+
+          <div id="sidePlan" class="side-body hidden">
+            <div id="planScanStatus" class="scan-banner"></div>
+            <div id="resumePlanList" class="list"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Post-Interview Debrief Report -->
+      <div id="debriefBox" class="card hidden" style="margin-top:24px;"></div>
+
+      <!-- Past Interview Debriefs -->
+      <div class="card" style="margin-top:24px;">
+        <div class="card-head">
+          <div>
+            <h3>Past Interview Debriefs</h3>
+            <p class="muted small">Saved locally in your browser. Click any session to review or remove it.</p>
+          </div>
+          <button id="clearDebriefsBtn" class="text-btn hidden">Clear All</button>
+        </div>
+        <div id="debriefHistory" class="list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span>PrepDesk · Java Spring Boot + RAG + Vanilla HTML/CSS/JS</span>
+      <span>Uploaded resumes, documents, and debriefs stay in your browser session &amp; local storage.</span>
+    </div>
+  </footer>
+
+  <!-- Slide-over AI Assistant Drawer -->
+  <div id="assistantBackdrop" class="drawer-backdrop hidden">
+    <aside class="drawer">
+      <div class="card-head" style="padding-bottom:12px;border-bottom:1px solid var(--border);">
+        <div>
+          <h3>AI Assistant</h3>
+          <p class="muted small">Grounded in your resume, RAG docs &amp; latest debrief</p>
+        </div>
+        <div class="row">
+          <button id="assistantClearBtn" class="text-btn-muted">Clear</button>
+          <button id="assistantClose" class="btn btn-outline btn-sm">Close</button>
+        </div>
+      </div>
+      <div id="assistantPrompts" class="prompt-chips">
+        <button class="chip-btn" data-prompt="Summarize my strongest skills and likely interviewer questions from my resume.">Resume prep</button>
+        <button class="chip-btn" data-prompt="Quiz me on the riskiest architecture trade-off in my project document.">Doc trade-offs</button>
+        <button class="chip-btn" data-prompt="Give me a tight 60-second introduction based on my resume.">60s intro</button>
+      </div>
+      <div id="assistantMessages" class="transcript-box" style="margin-top:8px;"></div>
+      <form id="assistantForm" class="ask-bar-inline">
+        <input id="assistantInput" type="text" placeholder="Ask about your doc, resume, or interview..." />
+        <button id="assistantSendBtn" type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

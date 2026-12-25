@@ -1,2 +1,20 @@
-# AI-prepdesk-Interview
-PrepDesk is an AI-powered interview preparation platform using Java Spring Boot, RAG, Gemini LLMs, and HTML/CSS/JS. Upload PDF, DOC, DOCX, or RTF project docs for citation-backed Q&amp;A, parse resumes into structured profiles, run video mock interviews walking through your entire resume, review debrief feedback, and chat with a context-aware AI coach.
+<div align="center">
+<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
+</div>
+
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+View your app in AI Studio: https://ai.studio/apps/d69f6ba9-cd82-4571-adc3-12ca65dd5342
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
